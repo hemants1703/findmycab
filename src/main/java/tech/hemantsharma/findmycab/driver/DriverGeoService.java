@@ -9,6 +9,7 @@ import tech.hemantsharma.findmycab.driver.dto.DriverLocationResponseDto;
 import tech.hemantsharma.findmycab.driver.dto.UpdateDriverLocationRequestDto;
 import tech.hemantsharma.findmycab.driver.exception.DriverNotFoundException;
 import tech.hemantsharma.findmycab.driver.exception.InvalidDriverLocationUpdateException;
+import tech.hemantsharma.findmycab.driver.exception.InvalidDriverStatusUpdateException;
 import tech.hemantsharma.findmycab.driver.model.Driver;
 
 import java.util.UUID;
@@ -33,7 +34,7 @@ public class DriverGeoService {
             throw new InvalidDriverLocationUpdateException("Cannot update location in "+ driver.getStatus() + " state");
         }
 
-        // If the driver is offline, set it's status to available
+        // If the driver is offline, set its status to available
         if (driver.getStatus() == DriverStatus.OFFLINE) {
             driver.setStatus(DriverStatus.AVAILABLE);
         }
@@ -50,13 +51,20 @@ public class DriverGeoService {
         return new DriverLocationResponseDto("Driver location updated successfully");
     }
 
+    @Transactional
     public DriverLocationResponseDto updateDriverToOffline(UUID driverId) {
         Driver driver = driverRepository.findById(driverId)
                 .orElseThrow(() -> new DriverNotFoundException(driverId + " is an invalid Driver"));
 
+        if (driver.getStatus() == DriverStatus.BUSY) {
+            throw new InvalidDriverStatusUpdateException("Cannot update driver status to offline when driver is busy");
+        }
+
         driver.setStatus(DriverStatus.OFFLINE);
 
-        // TODO: Update Driver's status to offline in Database, delete it's Redis locations and send successful response to the client
+        driverRepository.save(driver);
+
+        stringRedisTemplate.opsForGeo().remove("drivers:geo:" + driver.getCabType().name(), driverId.toString());
 
         return new DriverLocationResponseDto("Driver location updated successfully");
     }

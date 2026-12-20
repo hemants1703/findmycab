@@ -9,6 +9,7 @@ import tech.hemantsharma.findmycab.auth.exception.InvalidCredentialsException;
 import tech.hemantsharma.findmycab.auth.exception.InvalidUserCreationRequest;
 import tech.hemantsharma.findmycab.driver.exception.DriverNotFoundException;
 import tech.hemantsharma.findmycab.driver.exception.InvalidDriverLocationUpdateException;
+import tech.hemantsharma.findmycab.driver.exception.InvalidDriverStatusUpdateException;
 import tech.hemantsharma.findmycab.ride.exception.InvalidTripState;
 import tech.hemantsharma.findmycab.user.exception.UserProfileNotFoundException;
 
@@ -119,6 +120,24 @@ public class GlobalExceptionHandler extends RuntimeException {
                         ApiErrorResponse.of(
                                 httpStatus,
                                 invalidDriverLocationUpdateException.getMessage(),
+                                httpServletRequest
+                        )
+                );
+    }
+
+    @ExceptionHandler(InvalidDriverStatusUpdateException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidDriverStatusUpdateException(
+            InvalidDriverStatusUpdateException invalidDriverStatusUpdateException,
+            HttpServletRequest httpServletRequest
+    ) {
+        HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
+
+        return ResponseEntity
+                .status(httpStatus)
+                .body(
+                        ApiErrorResponse.of(
+                                httpStatus,
+                                invalidDriverStatusUpdateException.getMessage(),
                                 httpServletRequest
                         )
                 );

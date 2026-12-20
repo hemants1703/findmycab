@@ -29,6 +29,8 @@ public class SecurityConfig {
                         auth
                                 .requestMatchers("/api/v1/auth/**").permitAll()
                                 .requestMatchers("/api/v1/drivers/**").hasRole(UserType.RIDER.toString())
+                                .requestMatchers("/api/v1/rides/estimate").hasRole(UserType.RIDER.toString())
+                                .requestMatchers("/api/v1/rides/book").hasRole(UserType.RIDER.toString())
                                 .anyRequest().authenticated()
                 )
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class)

@@ -67,13 +67,16 @@ public class Trip {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    public Trip(Driver driver, User user, double pickupLatitude, double pickupLongitude, double dropoffLatitude, double dropoffLongitude, TripStates state) {
+    public Trip(Driver driver, User user, double pickupLatitude, double pickupLongitude, double dropoffLatitude, double dropoffLongitude, double distanceKm, double fareAmount, double surgeMultiplier, TripStates state) {
         this.driver = driver;
         this.user = user;
         this.pickupLatitude = pickupLatitude;
         this.pickupLongitude = pickupLongitude;
         this.dropoffLatitude = dropoffLatitude;
         this.dropoffLongitude = dropoffLongitude;
+        this.distanceKm = distanceKm;
+        this.fareAmount = fareAmount;
+        this.surgeMultiplier = surgeMultiplier;
         this.state = state;
     }
 

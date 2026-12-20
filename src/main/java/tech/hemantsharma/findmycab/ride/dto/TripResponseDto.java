@@ -1,7 +1,7 @@
 package tech.hemantsharma.findmycab.ride.dto;
 
-import java.util.UUID;
+import tech.hemantsharma.findmycab.ride.model.Trip;
 
 public record TripResponseDto(
-        UUID tripId
+        Trip trip
 ) {}

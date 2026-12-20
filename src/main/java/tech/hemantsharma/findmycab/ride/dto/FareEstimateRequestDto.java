@@ -6,9 +6,6 @@ import tech.hemantsharma.findmycab.cab.CabType;
 import java.util.UUID;
 
 public record FareEstimateRequestDto(
-        @NotNull(message = USER_ID_VALIDATION_MESSAGE)
-        UUID userId,
-
         @NotNull(message = PICKUP_LATITUDE_VALIDATION_MESSAGE)
         @DecimalMin(value = "-90", message = PICKUP_LATITUDE_VALIDATION_MESSAGE)
         @DecimalMax(value = "90", message = PICKUP_LATITUDE_VALIDATION_MESSAGE)
@@ -33,7 +30,6 @@ public record FareEstimateRequestDto(
         @Pattern(regexp = "MINI|SEDAN|SUV", message = CAB_TYPE_VALIDATION_MESSAGE)
         CabType cabType
 ) {
-    private static final String USER_ID_VALIDATION_MESSAGE = "userId must be provided";
     private static final String PICKUP_LATITUDE_VALIDATION_MESSAGE = "pickupLatitude must be non-empty and between -90 and 90";
     private static final String PICKUP_LONGITUDE_VALIDATION_MESSAGE = "pickupLongitude must be non-empty and between -180 and 180";
     private static final String DROPOFF_LATITUDE_VALIDATION_MESSAGE = "dropoffLatitude must be non-empty and between -90 and 90";

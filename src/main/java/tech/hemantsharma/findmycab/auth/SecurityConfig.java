@@ -15,7 +15,6 @@ import tech.hemantsharma.findmycab.auth.jwt.JwtAuthenticationFilter;
 import tech.hemantsharma.findmycab.auth.jwt.JwtService;
 
 @Configuration
-@EnableWebSecurity
 public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity httpSecurity, JwtService jwtService) {
@@ -26,7 +25,7 @@ public class SecurityConfig {
                         (req, res, authEx) -> res.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized")
                 ))
                 .authorizeHttpRequests(auth ->
-                        auth.requestMatchers("/api/auth/**").permitAll()
+                        auth.requestMatchers("/api/v1/auth/**").permitAll()
                                 .anyRequest().authenticated()
                 )
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class)

@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import tech.hemantsharma.findmycab.auth.dto.CreateUserRequestDto;
 import tech.hemantsharma.findmycab.auth.exception.InvalidUserCreationRequest;
 import tech.hemantsharma.findmycab.user.dto.UserProfileResponseDto;
+import tech.hemantsharma.findmycab.user.exception.UserProfileNotFoundException;
 import tech.hemantsharma.findmycab.user.model.User;
 
 import java.util.UUID;
@@ -33,6 +34,7 @@ public class UserService {
 
     public UserProfileResponseDto getUserProfile(UUID userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new )
+                .orElseThrow(() -> new UserProfileNotFoundException("User not found"));
+        return userMapper.toUserProfileResponseDto(user);
     }
 }

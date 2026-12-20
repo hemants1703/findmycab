@@ -1,5 +1,7 @@
 package tech.hemantsharma.findmycab.ride.dto;
 
+import java.math.BigDecimal;
+
 public record FareEstimateResponseDto(
-        Double fare
+        BigDecimal fare
 ) {}

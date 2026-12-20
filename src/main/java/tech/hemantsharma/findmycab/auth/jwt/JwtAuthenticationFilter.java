@@ -6,6 +6,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.jspecify.annotations.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,8 +28,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     protected void doFilterInternal(
             HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain chain
+            @NonNull HttpServletResponse response,
+            @NonNull FilterChain chain
     ) throws ServletException, IOException {
         String header = request.getHeader("Authorization");
         if (header == null || !header.startsWith("Bearer")) {
@@ -40,12 +41,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             Claims claims = jwtService.parseAndVerify(header.substring(7));
             String userId = claims.getSubject();
 
-            List<?> rawRoles = claims.get("roles", List.class);
-            List<SimpleGrantedAuthority> authorities = rawRoles == null
+            String role = claims.get("role", String.class);
+            List<SimpleGrantedAuthority> authorities = role == null
                     ? List.of()
-                    : rawRoles.stream()
-                        .map(r -> new SimpleGrantedAuthority(r.toString()))
-                        .toList();
+                    : List.of(new SimpleGrantedAuthority("ROLE_" + role));
 
             var auth = new UsernamePasswordAuthenticationToken(userId, null, authorities);
             SecurityContextHolder.getContext().setAuthentication(auth);

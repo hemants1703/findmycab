@@ -13,6 +13,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import tech.hemantsharma.findmycab.auth.jwt.JwtAuthenticationFilter;
 import tech.hemantsharma.findmycab.auth.jwt.JwtService;
+import tech.hemantsharma.findmycab.user.UserType;
 
 @Configuration
 public class SecurityConfig {
@@ -25,7 +26,9 @@ public class SecurityConfig {
                         (req, res, authEx) -> res.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized")
                 ))
                 .authorizeHttpRequests(auth ->
-                        auth.requestMatchers("/api/v1/auth/**").permitAll()
+                        auth
+                                .requestMatchers("/api/v1/auth/**").permitAll()
+                                .requestMatchers("/api/v1/drivers/**").hasRole(UserType.RIDER.toString())
                                 .anyRequest().authenticated()
                 )
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class)

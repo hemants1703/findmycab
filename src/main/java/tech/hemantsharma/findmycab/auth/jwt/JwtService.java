@@ -1,4 +1,4 @@
-package tech.hemantsharma.findmycab.auth;
+package tech.hemantsharma.findmycab.auth.jwt;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
-import java.util.List;
 
 @Service
 public class JwtService {

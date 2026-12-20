@@ -1,4 +1,4 @@
-package tech.hemantsharma.findmycab.auth;
+package tech.hemantsharma.findmycab.auth.jwt;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;

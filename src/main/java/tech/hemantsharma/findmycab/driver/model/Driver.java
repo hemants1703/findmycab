@@ -1,18 +1,24 @@
-package tech.hemantsharma.findmycab.driver;
+package tech.hemantsharma.findmycab.driver.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 import tech.hemantsharma.findmycab.cab.CabType;
-import tech.hemantsharma.findmycab.user.User;
+import tech.hemantsharma.findmycab.driver.DriverStatus;
+import tech.hemantsharma.findmycab.ride.model.Trip;
+import tech.hemantsharma.findmycab.user.model.User;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
+@Table(name = "drivers")
 @Getter
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @ToString
-@Table(name = "drivers")
+@NoArgsConstructor
 public class Driver {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -20,9 +26,15 @@ public class Driver {
     private UUID id;
 
     @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @OneToOne(fetch = FetchType.LAZY) // Don't fetch eagerly the User table row for the Driver until explicitly needed
     @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false, unique = true)
     private User user;
+
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @OneToMany(mappedBy = "driver", cascade = CascadeType.DETACH)
+    private List<Trip> trip;
 
     @Column(name = "vehicle_number", nullable = false)
     private String vehicleNumber;
@@ -40,14 +52,14 @@ public class Driver {
     @Column(name = "version", nullable = false)
     private Long version;
 
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false)
+    private Instant createdAt;
+
     public Driver(User user, String vehicleNumber, CabType cabType, DriverStatus status) {
         this.user = user;
         this.vehicleNumber = vehicleNumber;
         this.cabType = cabType;
         this.status = status;
-    }
-
-    public Driver() {
-
     }
 }

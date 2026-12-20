@@ -1,14 +1,16 @@
 package tech.hemantsharma.findmycab.common;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import tech.hemantsharma.findmycab.auth.exception.InvalidCredentialsException;
 import tech.hemantsharma.findmycab.auth.exception.InvalidUserCreationRequest;
-import tech.hemantsharma.findmycab.driver.exception.InvalidDriverException;
+import tech.hemantsharma.findmycab.driver.exception.DriverNotFoundException;
+import tech.hemantsharma.findmycab.driver.exception.InvalidDriverLocationUpdateException;
+import tech.hemantsharma.findmycab.ride.exception.InvalidTripState;
+import tech.hemantsharma.findmycab.user.exception.UserProfileNotFoundException;
 
 import java.time.Instant;
 
@@ -50,9 +52,9 @@ public class GlobalExceptionHandler extends RuntimeException {
                 );
     }
 
-    @ExceptionHandler(InvalidDriverException.class)
+    @ExceptionHandler(DriverNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidDriverException(
-            InvalidDriverException invalidDriverException,
+            DriverNotFoundException driverNotFoundException,
             HttpServletRequest httpServletRequest
     ) {
         HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
@@ -62,7 +64,61 @@ public class GlobalExceptionHandler extends RuntimeException {
                 .body(
                         ApiErrorResponse.of(
                                 httpStatus,
-                                invalidDriverException.getMessage(),
+                                driverNotFoundException.getMessage(),
+                                httpServletRequest
+                        )
+                );
+    }
+
+    @ExceptionHandler(UserProfileNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleUserProfileNotFoundException(
+            UserProfileNotFoundException userProfileNotFoundException,
+            HttpServletRequest httpServletRequest
+    ) {
+        HttpStatus httpStatus = HttpStatus.NOT_FOUND;
+
+        return ResponseEntity
+                .status(httpStatus)
+                .body(
+                        ApiErrorResponse.of(
+                                httpStatus,
+                                userProfileNotFoundException.getMessage(),
+                                httpServletRequest
+                        )
+                );
+    }
+
+    @ExceptionHandler(InvalidTripState.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidTripState(
+            InvalidTripState invalidTripState,
+            HttpServletRequest httpServletRequest
+    ) {
+        HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
+
+        return ResponseEntity
+                .status(httpStatus)
+                .body(
+                        ApiErrorResponse.of(
+                                httpStatus,
+                                invalidTripState.getMessage(),
+                                httpServletRequest
+                        )
+                );
+    }
+
+    @ExceptionHandler(InvalidDriverLocationUpdateException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidDriverLocationUpdateException(
+            InvalidDriverLocationUpdateException invalidDriverLocationUpdateException,
+            HttpServletRequest httpServletRequest
+    ) {
+        HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
+
+        return ResponseEntity
+                .status(httpStatus)
+                .body(
+                        ApiErrorResponse.of(
+                                httpStatus,
+                                invalidDriverLocationUpdateException.getMessage(),
                                 httpServletRequest
                         )
                 );

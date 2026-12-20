@@ -5,10 +5,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import tech.hemantsharma.findmycab.auth.dto.AuthResponseDto;
 import tech.hemantsharma.findmycab.auth.dto.CreateUserRequestDto;
-import tech.hemantsharma.findmycab.driver.Driver;
+import tech.hemantsharma.findmycab.auth.jwt.JwtService;
+import tech.hemantsharma.findmycab.driver.model.Driver;
 import tech.hemantsharma.findmycab.driver.DriverRepository;
 import tech.hemantsharma.findmycab.driver.DriverStatus;
-import tech.hemantsharma.findmycab.user.User;
+import tech.hemantsharma.findmycab.user.model.User;
 import tech.hemantsharma.findmycab.user.UserRepository;
 import tech.hemantsharma.findmycab.user.UserType;
 

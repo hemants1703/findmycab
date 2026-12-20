@@ -31,4 +31,9 @@ public class RideController {
         UUID userId = UUID.fromString(authentication.getName());
         return ResponseEntity.ok(rideService.bookRide(userId, bookRideRequestDto));
     }
+
+    @GetMapping("/{tripId}")
+    public ResponseEntity<TripResponseDto> getTrip(@PathVariable UUID tripId) {
+        return ResponseEntity.ok(rideService.getTrip(tripId));
+    }
 }

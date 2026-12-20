@@ -11,6 +11,7 @@ import tech.hemantsharma.findmycab.driver.exception.DriverNotFoundException;
 import tech.hemantsharma.findmycab.driver.exception.InvalidDriverLocationUpdateException;
 import tech.hemantsharma.findmycab.driver.exception.InvalidDriverStatusUpdateException;
 import tech.hemantsharma.findmycab.ride.exception.InvalidTripState;
+import tech.hemantsharma.findmycab.ride.exception.TripNotFoundException;
 import tech.hemantsharma.findmycab.user.exception.UserProfileNotFoundException;
 
 import java.time.Instant;
@@ -138,6 +139,24 @@ public class GlobalExceptionHandler extends RuntimeException {
                         ApiErrorResponse.of(
                                 httpStatus,
                                 invalidDriverStatusUpdateException.getMessage(),
+                                httpServletRequest
+                        )
+                );
+    }
+
+    @ExceptionHandler(TripNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleTripNotFoundException(
+            TripNotFoundException tripNotFoundException,
+            HttpServletRequest httpServletRequest
+    ) {
+        HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
+
+        return ResponseEntity
+                .status(httpStatus)
+                .body(
+                        ApiErrorResponse.of(
+                                httpStatus,
+                                tripNotFoundException.getMessage(),
                                 httpServletRequest
                         )
                 );

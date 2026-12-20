@@ -11,6 +11,7 @@ import tech.hemantsharma.findmycab.ride.dto.BookRideRequestDto;
 import tech.hemantsharma.findmycab.ride.dto.FareEstimateRequestDto;
 import tech.hemantsharma.findmycab.ride.dto.FareEstimateResponseDto;
 import tech.hemantsharma.findmycab.ride.dto.TripResponseDto;
+import tech.hemantsharma.findmycab.ride.exception.TripNotFoundException;
 import tech.hemantsharma.findmycab.ride.model.Trip;
 import tech.hemantsharma.findmycab.ride.pricing.HaversineDistanceComputer;
 import tech.hemantsharma.findmycab.ride.pricing.PricingStrategy;
@@ -74,6 +75,13 @@ public class RideService {
                 1.0,
                 TripStates.REQUESTED
         );
+
+        return new TripResponseDto(trip);
+    }
+
+    public TripResponseDto getTrip(UUID tripId) {
+        Trip trip = tripRepository.findById(tripId)
+                .orElseThrow(() -> new TripNotFoundException("Trip not found for tripId: " + tripId));
 
         return new TripResponseDto(trip);
     }

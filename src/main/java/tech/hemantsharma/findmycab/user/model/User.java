@@ -3,8 +3,9 @@ package tech.hemantsharma.findmycab.user.model;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 import tech.hemantsharma.findmycab.driver.model.Driver;
-import tech.hemantsharma.findmycab.ride.model.Trip;
+import tech.hemantsharma.findmycab.trip.model.Trip;
 import tech.hemantsharma.findmycab.user.UserType;
 
 import java.time.Instant;
@@ -15,13 +16,13 @@ import java.util.UUID;
 @Table(name = "users")
 @Getter
 @Setter
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode
 @ToString
 @NoArgsConstructor
 public class User {
     @Id()
     @GeneratedValue(strategy = GenerationType.UUID)
-    @EqualsAndHashCode.Include
+    @Setter(AccessLevel.NONE)
     private UUID id;
 
     @ToString.Exclude
@@ -36,6 +37,8 @@ public class User {
     private String email;
 
     @Column(name = "password_hash", nullable = false)
+    @EqualsAndHashCode.Exclude
+    @ToString.Exclude
     private String passwordHash;
 
     @Column(name = "fullname", nullable = false)
@@ -47,7 +50,13 @@ public class User {
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false)
+    @Setter(AccessLevel.NONE)
     private Instant createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at", nullable = false)
+    @Setter(AccessLevel.NONE)
+    private Instant updatedAt;
 
     public User(String fullName, String email, String passwordHash, UserType role) {
         this.fullName = fullName;

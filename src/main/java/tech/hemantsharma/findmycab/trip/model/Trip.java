@@ -1,10 +1,11 @@
-package tech.hemantsharma.findmycab.ride.model;
+package tech.hemantsharma.findmycab.trip.model;
 
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 import tech.hemantsharma.findmycab.driver.model.Driver;
-import tech.hemantsharma.findmycab.ride.state.TripStates;
+import tech.hemantsharma.findmycab.trip.state.TripStates;
 import tech.hemantsharma.findmycab.user.model.User;
 
 import java.time.Instant;
@@ -14,24 +15,27 @@ import java.util.UUID;
 @Table(name = "trips")
 @Getter
 @Setter
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode
 @ToString
 @NoArgsConstructor
 public class Trip {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @Setter(AccessLevel.NONE)
     private UUID id;
 
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "rider_id", referencedColumnName = "id", nullable = false)
+    @Setter(AccessLevel.NONE)
     private User user;
 
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "driver_id", referencedColumnName = "id")
+    @Setter(AccessLevel.NONE)
     private Driver driver;
 
     @Column(name = "pickup_lat", nullable = false)
@@ -61,10 +65,12 @@ public class Trip {
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false)
+    @Setter(AccessLevel.NONE)
     private Instant createdAt;
 
-    @CreationTimestamp
+    @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
+    @Setter(AccessLevel.NONE)
     private Instant updatedAt;
 
     public Trip(Driver driver, User user, double pickupLatitude, double pickupLongitude, double dropoffLatitude, double dropoffLongitude, double distanceKm, double fareAmount, double surgeMultiplier, TripStates state) {
@@ -78,10 +84,5 @@ public class Trip {
         this.fareAmount = fareAmount;
         this.surgeMultiplier = surgeMultiplier;
         this.state = state;
-    }
-
-    @PreUpdate
-    void setUpdatedAt() {
-        updatedAt = Instant.now();
     }
 }

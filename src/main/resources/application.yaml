@@ -29,7 +29,7 @@ spring:
 app:
   jwt:
     # 256-bit Base64 secret for local development
-    secret: ZmluZG15Y2FiLXN1cGVyLXNlY3JldC1rZXktZm9yLWp3dC1hdXRoLTIwMjY=
+    secret: ${JWT_SECRET}
     expiration-ms: 86400000
 
 springdoc:

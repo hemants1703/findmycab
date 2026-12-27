@@ -106,6 +106,7 @@ All paths start with `/api/v1`.
 |---|---|---|---|
 | POST | `/auth/register` | Public | Register a rider or driver |
 | POST | `/auth/login` | Public | Get a JWT |
+| GET | `/users/me` | Any logged-in user | View your own account |
 | GET | `/drivers/me` | Driver | View profile and status |
 | PATCH | `/drivers/status` | Driver | Go online or offline |
 | PUT | `/drivers/location` | Driver | Update GPS location |

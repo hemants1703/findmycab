@@ -1,7 +1,5 @@
 package tech.hemantsharma.findmycab.ride.state;
 
-import tech.hemantsharma.findmycab.ride.exception.InvalidRideState;
-
 public class RideStateManager {
     public static RideState from(RideStates state) {
         return switch (state) {

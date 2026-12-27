@@ -4,5 +4,6 @@ import java.math.BigDecimal;
 
 public record FareEstimateResponseDto(
         BigDecimal fare,
-        double distanceInKm
+        double distanceInKm,
+        BigDecimal surgeMultiplier
 ) {}

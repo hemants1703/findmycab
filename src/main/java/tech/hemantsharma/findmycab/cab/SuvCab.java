@@ -4,6 +4,11 @@ import java.math.BigDecimal;
 
 public class SuvCab implements Cab {
     @Override
+    public double getBaseFare() {
+        return 90;
+    }
+
+    @Override
     public BigDecimal getFarePerKm() {
         return new BigDecimal(15);
     }

@@ -23,7 +23,7 @@ public class UserService {
         }
 
         User user = userRepository.save(new User(
-                createUserRequestDto.fullname(),
+                createUserRequestDto.fullName(),
                 createUserRequestDto.email(),
                 createUserRequestDto.password(),
                 createUserRequestDto.role()

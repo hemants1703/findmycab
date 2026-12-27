@@ -1,5 +1,6 @@
 package tech.hemantsharma.findmycab.auth;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -7,11 +8,11 @@ import tech.hemantsharma.findmycab.auth.dto.AuthResponseDto;
 import tech.hemantsharma.findmycab.auth.dto.CreateUserRequestDto;
 import tech.hemantsharma.findmycab.auth.dto.LoginRequestDto;
 import tech.hemantsharma.findmycab.auth.exception.InvalidCredentialsException;
+import tech.hemantsharma.findmycab.auth.exception.InvalidUserCreationRequest;
 import tech.hemantsharma.findmycab.auth.jwt.JwtService;
 import tech.hemantsharma.findmycab.driver.model.Driver;
 import tech.hemantsharma.findmycab.driver.DriverRepository;
 import tech.hemantsharma.findmycab.driver.DriverStatus;
-import tech.hemantsharma.findmycab.user.exception.UserProfileNotFoundException;
 import tech.hemantsharma.findmycab.user.model.User;
 import tech.hemantsharma.findmycab.user.UserRepository;
 import tech.hemantsharma.findmycab.user.UserType;
@@ -24,9 +25,16 @@ public class AuthService {
     private final DriverRepository driverRepository;
     private final UserRepository userRepository;
 
+    @Transactional
     public AuthResponseDto registerUser(CreateUserRequestDto createUserRequestDto) {
-        User user = new User(
-                createUserRequestDto.fullname(),
+        User user = userRepository.findByEmail(createUserRequestDto.email());
+
+        if (user != null) {
+            throw new InvalidUserCreationRequest("User already exists");
+        }
+
+        user = new User(
+                createUserRequestDto.fullName(),
                 createUserRequestDto.email(),
                 passwordEncoder.encode(createUserRequestDto.password()),
                 createUserRequestDto.role()
@@ -54,12 +62,12 @@ public class AuthService {
         User user = userRepository.findByEmail(loginRequestDto.email());
 
         if (user == null) {
-            throw new UserProfileNotFoundException("User not found");
+            throw new InvalidCredentialsException("Invalid credentials");
         }
 
-        String hashedPassword = passwordEncoder.encode(loginRequestDto.password());
+        boolean isPasswordCorrect = passwordEncoder.matches(loginRequestDto.password(), user.getPasswordHash());
 
-        if (!user.getPasswordHash().equals(hashedPassword)) {
+        if (!isPasswordCorrect) {
             throw new InvalidCredentialsException("Invalid credentials");
         }
 

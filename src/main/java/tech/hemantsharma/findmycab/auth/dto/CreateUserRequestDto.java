@@ -1,16 +1,13 @@
 package tech.hemantsharma.findmycab.auth.dto;
 
-import jakarta.validation.constraints.AssertTrue;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import tech.hemantsharma.findmycab.cab.CabType;
 import tech.hemantsharma.findmycab.user.UserType;
 
 public record CreateUserRequestDto(
         @NotBlank(message = FULLNAME_ERROR_MESSAGE)
         @Size(min = 2, max = 50, message = FULLNAME_ERROR_MESSAGE)
-        String fullname,
+        String fullName,
 
         @NotBlank(message = EMAIL_ERROR_MESSAGE)
         @Email(message = EMAIL_ERROR_MESSAGE)
@@ -20,7 +17,7 @@ public record CreateUserRequestDto(
         @Size(min = 8, max = 16, message = PASSWORD_ERROR_MESSAGE)
         String password,
 
-        @NotBlank(message = ROLE_ERROR_MESSAGE)
+        @NotNull(message = ROLE_ERROR_MESSAGE)
         UserType role,
 
         CabType cabType,
@@ -34,21 +31,11 @@ public record CreateUserRequestDto(
 
     @AssertTrue(message = "cabType must be provided for Drivers")
     public boolean isCabTypePresentForDrivers() {
-        if (role == UserType.DRIVER && cabType != null) {
-            return true;
-        }
-
-//        If the role == "USER" then we don't need to check cabType and thus the Request DTO is valid
-        return true;
+        return role != UserType.DRIVER || cabType != null;
     }
 
     @AssertTrue(message = "vehicleNumber must be provided for Drivers")
     public boolean isVehicleNumberPresentForDrivers() {
-        if (role == UserType.DRIVER && vehicleNumber != null) {
-            return true;
-        }
-
-//        If the role == "USER" then we don't need to check vehicleNumber and thus the Request DTO is valid
-        return true;
+        return role != UserType.DRIVER || (vehicleNumber != null && !vehicleNumber.isBlank());
     }
 }

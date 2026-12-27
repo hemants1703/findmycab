@@ -10,11 +10,12 @@ import tech.hemantsharma.findmycab.auth.exception.InvalidUserCreationRequest;
 import tech.hemantsharma.findmycab.driver.exception.DriverNotFoundException;
 import tech.hemantsharma.findmycab.driver.exception.InvalidDriverLocationUpdateException;
 import tech.hemantsharma.findmycab.driver.exception.InvalidDriverStatusUpdateException;
-import tech.hemantsharma.findmycab.ride.exception.InvalidTripState;
-import tech.hemantsharma.findmycab.ride.exception.TripNotFoundException;
+import tech.hemantsharma.findmycab.driver.exception.NoDriverAvailableException;
+import tech.hemantsharma.findmycab.ride.exception.InvalidRideState;
+import tech.hemantsharma.findmycab.ride.exception.OptimisticLockingFailerException;
+import tech.hemantsharma.findmycab.ride.exception.RideNotFoundException;
+import tech.hemantsharma.findmycab.ride.exception.RiderNotFoundException;
 import tech.hemantsharma.findmycab.user.exception.UserProfileNotFoundException;
-
-import java.time.Instant;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler extends RuntimeException {
@@ -59,7 +60,7 @@ public class GlobalExceptionHandler extends RuntimeException {
             DriverNotFoundException driverNotFoundException,
             HttpServletRequest httpServletRequest
     ) {
-        HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
+        HttpStatus httpStatus = HttpStatus.NOT_FOUND;
 
         return ResponseEntity
                 .status(httpStatus)
@@ -90,19 +91,19 @@ public class GlobalExceptionHandler extends RuntimeException {
                 );
     }
 
-    @ExceptionHandler(InvalidTripState.class)
-    public ResponseEntity<ApiErrorResponse> handleInvalidTripState(
-            InvalidTripState invalidTripState,
+    @ExceptionHandler(InvalidRideState.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidRideState(
+            InvalidRideState invalidRideState,
             HttpServletRequest httpServletRequest
     ) {
-        HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
+        HttpStatus httpStatus = HttpStatus.CONFLICT;
 
         return ResponseEntity
                 .status(httpStatus)
                 .body(
                         ApiErrorResponse.of(
                                 httpStatus,
-                                invalidTripState.getMessage(),
+                                invalidRideState.getMessage(),
                                 httpServletRequest
                         )
                 );
@@ -144,9 +145,9 @@ public class GlobalExceptionHandler extends RuntimeException {
                 );
     }
 
-    @ExceptionHandler(TripNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleTripNotFoundException(
-            TripNotFoundException tripNotFoundException,
+    @ExceptionHandler(RideNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleRideNotFoundException(
+            RideNotFoundException rideNotFoundException,
             HttpServletRequest httpServletRequest
     ) {
         HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
@@ -156,7 +157,58 @@ public class GlobalExceptionHandler extends RuntimeException {
                 .body(
                         ApiErrorResponse.of(
                                 httpStatus,
-                                tripNotFoundException.getMessage(),
+                                rideNotFoundException.getMessage(),
+                                httpServletRequest
+                        )
+                );
+    }
+
+    @ExceptionHandler(NoDriverAvailableException.class)
+    public ResponseEntity<ApiErrorResponse> handleNoDriverAvailableException(
+            NoDriverAvailableException noDriverAvailableException,
+            HttpServletRequest httpServletRequest
+    ) {
+        HttpStatus httpStatus = HttpStatus.NOT_FOUND;
+
+        return ResponseEntity.status(httpStatus)
+                .body(
+                        ApiErrorResponse.of(
+                                httpStatus,
+                                noDriverAvailableException.getMessage(),
+                                httpServletRequest
+                        )
+                );
+    }
+
+    @ExceptionHandler(OptimisticLockingFailerException.class)
+    public ResponseEntity<ApiErrorResponse> handleOptimisticLockingFailerException(
+            OptimisticLockingFailerException optimisticLockingFailerException,
+            HttpServletRequest httpServletRequest
+    ) {
+        HttpStatus httpStatus = HttpStatus.NOT_FOUND;
+
+        return ResponseEntity.status(httpStatus)
+                .body(
+                        ApiErrorResponse.of(
+                                httpStatus,
+                                optimisticLockingFailerException.getMessage(),
+                                httpServletRequest
+                        )
+                );
+    }
+
+    @ExceptionHandler(RiderNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleRiderNotFoundException(
+            RiderNotFoundException riderNotFoundException,
+            HttpServletRequest httpServletRequest
+    ) {
+        HttpStatus httpStatus = HttpStatus.NOT_FOUND;
+
+        return ResponseEntity.status(httpStatus)
+                .body(
+                        ApiErrorResponse.of(
+                                httpStatus,
+                                riderNotFoundException.getMessage(),
                                 httpServletRequest
                         )
                 );

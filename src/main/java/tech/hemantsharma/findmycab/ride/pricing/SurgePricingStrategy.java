@@ -7,6 +7,9 @@ import java.math.BigDecimal;
 public class SurgePricingStrategy implements PricingStrategy {
     @Override
     public BigDecimal calculatePrice(double distanceInKm, Cab cab) {
-        return cab.getFarePerKm().multiply(new BigDecimal(distanceInKm)).multiply(cab.getSurgeMultiplier());
+        return new BigDecimal(cab.getBaseFare())
+                .add(cab.getFarePerKm()
+                        .multiply(new BigDecimal(distanceInKm))
+                        .multiply(cab.getSurgeMultiplier()));
     }
 }

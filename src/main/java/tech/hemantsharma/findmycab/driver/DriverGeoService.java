@@ -6,7 +6,9 @@ import org.springframework.data.geo.Point;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import tech.hemantsharma.findmycab.driver.dto.DriverLocationResponseDto;
+import tech.hemantsharma.findmycab.driver.dto.DriverProfileResponseDto;
 import tech.hemantsharma.findmycab.driver.dto.UpdateDriverLocationRequestDto;
+import tech.hemantsharma.findmycab.driver.dto.UpdateDriverStatusRequestDto;
 import tech.hemantsharma.findmycab.driver.exception.DriverNotFoundException;
 import tech.hemantsharma.findmycab.driver.exception.InvalidDriverLocationUpdateException;
 import tech.hemantsharma.findmycab.driver.exception.InvalidDriverStatusUpdateException;
@@ -19,53 +21,62 @@ import java.util.UUID;
 public class DriverGeoService {
     private final DriverRepository driverRepository;
     private final StringRedisTemplate stringRedisTemplate;
+    private final String GEO_KEY = "drivers:geo:";
 
-    // Transactional annotation is used to ensure that the updateDriverLocation method is executed as a single unit of work.
-    // Meaning the PostgreSQL queries will run only when the entire method has completed it's work
-    @Transactional
     public DriverLocationResponseDto updateDriverLocation(
-            UUID driverId,
+            UUID userId,
             UpdateDriverLocationRequestDto updateDriverLocationRequestDto
     ) {
-        Driver driver = driverRepository.findById(driverId)
-                .orElseThrow(() -> new DriverNotFoundException(driverId + " is an invalid Driver"));
+        Driver driver = driverRepository.findByUserId(userId)
+                .orElseThrow(() -> new DriverNotFoundException(userId + " is an invalid Driver"));
 
-        if (driver.getStatus() == DriverStatus.BUSY) {
-            throw new InvalidDriverLocationUpdateException("Cannot update location in "+ driver.getStatus() + " state");
-        }
-
-        // If the driver is offline, set its status to available
         if (driver.getStatus() == DriverStatus.OFFLINE) {
-            driver.setStatus(DriverStatus.AVAILABLE);
+            throw new InvalidDriverLocationUpdateException("Cannot update location in " + driver.getStatus() + " state. Set status to AVAILABLE first.");
         }
-
-        driverRepository.save(driver);
 
         // Longitude first because Redis uses GeoPoint which is (longitude, latitude)
-        Point point = new Point(updateDriverLocationRequestDto.longitude(), updateDriverLocationRequestDto.latitude());
+        Point driversLocationAsPoint = new Point(updateDriverLocationRequestDto.longitude(), updateDriverLocationRequestDto.latitude());
 
-        stringRedisTemplate.opsForGeo().add("drivers:geo:" + driver.getCabType().name(),
-                point,
-                driverId.toString());
+        stringRedisTemplate.opsForGeo()
+                .add(GEO_KEY + driver.getCabType().name(),
+                        driversLocationAsPoint,
+                        driver.getId().toString()
+                );
 
         return new DriverLocationResponseDto("Driver location updated successfully");
     }
 
+    // Transactional annotation is used to ensure that the updateDriverLocation method is executed as a single unit of work.
+    // Meaning the PostgreSQL queries will run only when the entire method has completed it's work
     @Transactional
-    public DriverLocationResponseDto updateDriverToOffline(UUID driverId) {
-        Driver driver = driverRepository.findById(driverId)
-                .orElseThrow(() -> new DriverNotFoundException(driverId + " is an invalid Driver"));
+    public DriverLocationResponseDto updateDriverStatus(
+            UUID userId,
+            UpdateDriverStatusRequestDto updateDriverStatusRequestDto
+    ) {
+        Driver driver = driverRepository.findByUserId(userId)
+                .orElseThrow(() -> new DriverNotFoundException(userId + " is an invalid Driver"));
 
-        if (driver.getStatus() == DriverStatus.BUSY) {
-            throw new InvalidDriverStatusUpdateException("Cannot update driver status to offline when driver is busy");
+        if (driver.getStatus() == DriverStatus.BUSY || updateDriverStatusRequestDto.status() == DriverStatus.BUSY) {
+            throw new InvalidDriverStatusUpdateException("Drivers can only switch between AVAILABLE and OFFLINE, and not during a ride");
         }
 
-        driver.setStatus(DriverStatus.OFFLINE);
+        driver.setStatus(updateDriverStatusRequestDto.status());
 
         driverRepository.save(driver);
 
-        stringRedisTemplate.opsForGeo().remove("drivers:geo:" + driver.getCabType().name(), driverId.toString());
+        if (updateDriverStatusRequestDto.status() == DriverStatus.OFFLINE) {
+            stringRedisTemplate.opsForGeo()
+                    .remove(GEO_KEY + driver.getCabType().name(), driver.getId().toString());
+        }
 
         return new DriverLocationResponseDto("Driver location updated successfully");
+    }
+
+    public DriverProfileResponseDto getDriverProfile(UUID userId) {
+        Driver driver = driverRepository.findByUserId(userId)
+                .orElseThrow(() -> new DriverNotFoundException("No driver found for user: " + userId));
+
+        return new DriverProfileResponseDto(
+                driver.getId(), driver.getVehicleNumber(), driver.getCabType(), driver.getStatus());
     }
 }

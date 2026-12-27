@@ -4,10 +4,9 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-import org.springframework.context.annotation.Configuration;
 import tech.hemantsharma.findmycab.cab.CabType;
 import tech.hemantsharma.findmycab.driver.DriverStatus;
-import tech.hemantsharma.findmycab.trip.model.Trip;
+import tech.hemantsharma.findmycab.ride.model.Ride;
 import tech.hemantsharma.findmycab.user.model.User;
 
 import java.time.Instant;
@@ -38,7 +37,7 @@ public class Driver {
     @EqualsAndHashCode.Exclude
     @OneToMany(mappedBy = "driver", cascade = CascadeType.DETACH)
     @Setter(AccessLevel.NONE)
-    private List<Trip> trip;
+    private List<Ride> trip;
 
     @Column(name = "vehicle_number", nullable = false)
     private String vehicleNumber;
@@ -52,7 +51,6 @@ public class Driver {
     private DriverStatus status;
 
     @Version // Hibernate manages this value
-    @Enumerated(EnumType.STRING)
     @Column(name = "version", nullable = false)
     private Long version;
 

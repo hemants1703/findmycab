@@ -5,7 +5,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import tech.hemantsharma.findmycab.driver.model.Driver;
-import tech.hemantsharma.findmycab.trip.model.Trip;
+import tech.hemantsharma.findmycab.ride.model.Ride;
 import tech.hemantsharma.findmycab.user.UserType;
 
 import java.time.Instant;
@@ -31,7 +31,7 @@ public class User {
 
     @ToString.Exclude
     @OneToMany(mappedBy = "user", cascade = CascadeType.DETACH)
-    private List<Trip> trip;
+    private List<Ride> ride;
 
     @Column(name = "email", unique = true, nullable = false)
     private String email;
@@ -41,7 +41,7 @@ public class User {
     @ToString.Exclude
     private String passwordHash;
 
-    @Column(name = "fullname", nullable = false)
+    @Column(name = "full_name", nullable = false)
     private String fullName;
 
     @Enumerated(EnumType.STRING)

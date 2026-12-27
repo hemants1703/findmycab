@@ -17,8 +17,8 @@ public class JwtService {
     private final long expirationMs;
 
     public JwtService(
-            @Value("${spring.app.jwt.secret}") String base64Secret,
-            @Value("${spring.app.jwt.expiration-ms}") long expirationMs
+            @Value("${app.jwt.secret}") String base64Secret,
+            @Value("${app.jwt.expiration-ms}") long expirationMs
     ) {
         this.signingKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(base64Secret));
         this.expirationMs = expirationMs;

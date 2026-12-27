@@ -1,81 +1,87 @@
-package tech.hemantsharma.findmycab.trip.model;
+package tech.hemantsharma.findmycab.ride.model;
 
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import tech.hemantsharma.findmycab.cab.CabType;
 import tech.hemantsharma.findmycab.driver.model.Driver;
-import tech.hemantsharma.findmycab.trip.state.TripStates;
+import tech.hemantsharma.findmycab.ride.state.RideStates;
 import tech.hemantsharma.findmycab.user.model.User;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "trips")
+@Table(name = "rides")
 @Getter
-@Setter
 @EqualsAndHashCode
 @ToString
 @NoArgsConstructor
-public class Trip {
+public class Ride {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Setter(AccessLevel.NONE)
     private UUID id;
 
+    @Version
+    private Long version;
+
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "rider_id", referencedColumnName = "id", nullable = false)
-    @Setter(AccessLevel.NONE)
     private User user;
 
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "driver_id", referencedColumnName = "id")
-    @Setter(AccessLevel.NONE)
     private Driver driver;
 
-    @Column(name = "pickup_lat", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "cab_type", nullable = false)
+    private CabType cabType;
+
+    @Column(name = "pickup_latitude", nullable = false)
     private double pickupLatitude;
 
-    @Column(name = "pickup_long", nullable = false)
+    @Column(name = "pickup_longitude", nullable = false)
     private double pickupLongitude;
 
-    @Column(name = "drop_lat", nullable = false)
+    @Column(name = "drop_latitude", nullable = false)
     private double dropoffLatitude;
 
-    @Column(name = "drop_long", nullable = false)
+    @Column(name = "drop_longitude", nullable = false)
     private double dropoffLongitude;
 
     @Column(name = "distance_km", nullable = false)
-    private double distanceKm;
+    private BigDecimal distanceKm;
 
     @Column(name = "fare_amount", nullable = false)
-    private double fareAmount;
+    private BigDecimal fareAmount;
 
     @Column(name = "surge_multiplier", nullable = false)
-    private double surgeMultiplier;
+    private BigDecimal surgeMultiplier;
 
-    @Enumerated(EnumType.ORDINAL)
+    @Enumerated(EnumType.STRING)
     @Column(name = "state", nullable = false)
-    private TripStates state = TripStates.REQUESTED;
+    @Setter
+    private RideStates state;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false)
-    @Setter(AccessLevel.NONE)
     private Instant createdAt;
 
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
-    @Setter(AccessLevel.NONE)
     private Instant updatedAt;
 
-    public Trip(Driver driver, User user, double pickupLatitude, double pickupLongitude, double dropoffLatitude, double dropoffLongitude, double distanceKm, double fareAmount, double surgeMultiplier, TripStates state) {
+    public Ride(Driver driver, User user, CabType cabType, double pickupLatitude, double pickupLongitude, double dropoffLatitude, double dropoffLongitude, BigDecimal distanceKm, BigDecimal fareAmount, BigDecimal surgeMultiplier, RideStates state) {
         this.driver = driver;
         this.user = user;
+        this.cabType = cabType;
         this.pickupLatitude = pickupLatitude;
         this.pickupLongitude = pickupLongitude;
         this.dropoffLatitude = dropoffLatitude;

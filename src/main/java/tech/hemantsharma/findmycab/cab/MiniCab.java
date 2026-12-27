@@ -4,6 +4,11 @@ import java.math.BigDecimal;
 
 public class MiniCab implements Cab {
     @Override
+    public double getBaseFare() {
+        return 40;
+    }
+
+    @Override
     public BigDecimal getFarePerKm() {
         return new BigDecimal(10);
     }

@@ -1,3 +1,3 @@
 package tech.hemantsharma.findmycab.ride.state;
 
-public class CompletedState implements TripState {}
+public class CompletedState implements RideState {}

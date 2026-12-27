@@ -1,15 +1,15 @@
 package tech.hemantsharma.findmycab.ride.state;
 
-import tech.hemantsharma.findmycab.ride.model.Trip;
+import tech.hemantsharma.findmycab.ride.model.Ride;
 
-public class AcceptedState implements TripState {
+public class AcceptedState implements RideState {
     @Override
-    public void tripInProgress(Trip trip) {
-        trip.setState(TripStates.IN_PROGRESS);
+    public void rideInProgress(Ride ride) {
+        ride.setState(RideStates.IN_PROGRESS);
     }
 
     @Override
-    public void cancelTrip(Trip trip) {
-        trip.setState(TripStates.CANCELLED);
+    public void cancelRide(Ride ride) {
+        ride.setState(RideStates.CANCELLED);
     }
 }

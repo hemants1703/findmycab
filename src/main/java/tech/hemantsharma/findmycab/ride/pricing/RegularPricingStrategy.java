@@ -7,6 +7,10 @@ import java.math.BigDecimal;
 public class RegularPricingStrategy implements PricingStrategy {
     @Override
     public BigDecimal calculatePrice(double distanceInKm, Cab cab) {
-        return cab.getFarePerKm().multiply(BigDecimal.valueOf(distanceInKm));
+        return new BigDecimal(cab.getBaseFare())
+                .add(cab.getFarePerKm()
+                        .multiply(
+                                BigDecimal.valueOf(distanceInKm)
+                        ));
     }
 }
